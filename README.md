@@ -4,13 +4,21 @@
 
 Can a model answer faster and still notice when a document describes the wrong machine? Does the same reasoning setting work for extracting events from a shift log?
 
-This lab compares three reasoning settings on one model, using 12 fictional examples in Brazilian Portuguese. Each request contains all the evidence the model gets. You can review the answers and reproduce the scores without a GPU.
+This lab compares three reasoning settings on one model, using 18 fictional examples across two phases in Brazilian Portuguese. Each request contains all the evidence the model gets. You can review the answers and reproduce the scores without a GPU.
 
-**Start here** · [Read the cases](docs/cases.md) · [Check the scores](#verify-the-scores-without-a-gpu) · [Run the model](docs/run.md) · [See the next experiments](docs/method.md#next-experiments)
+**Start here** · [Read the cases](docs/cases.md) · [Check the scores](#verify-the-scores-without-a-gpu) · [Run the model](docs/run.md) · [Explore Phase 2](docs/phase2.md)
 
-**[Phase 2 experiments](docs/phase2.md)** cover prompt changes, difficult cases, concurrent requests and rules with and without NeMo Switchyard.
+## Phase 2 findings
 
-## What happened
+**Medium matched full reasoning on all 36 short equipment requests** after we asked Bolt to check the ID and seek clarification. Median latency dropped from 8.37 to 3.13 seconds. The gain shrank to 18% with three simultaneous 10K-token requests, below our 25% target.
+
+**The same Python rules worked directly and through NeMo Switchyard.** All 36 paired model calls returned identical text. The rules answered 18 more requests locally per path. A generic local reply missed a required distinction three times, leaving both paths at 51/54. We tested a more specific reply separately and kept the original scores.
+
+[Read the experiments and results](docs/phase2.md) · [Inspect the rules](phase2/router.py) · [See the Switchyard routes](phase2/routes.toml) · [Downloadable records](results/phase2/)
+
+Run `python3 phase2/compare.py` from the repository root to check the paired runs and recompute Phase 2 comparisons offline. Run `python3 phase2/replay.py` to see the revised local replies.
+
+## Phase 1 findings
 
 **Keep reasoning on for equipment questions under the original rubric.** Medium cut median latency by 36%, but twice it explained that the question was ambiguous without requesting clarification. With reasoning off, the model twice chose a document before it knew which reactor the question referred to.
 

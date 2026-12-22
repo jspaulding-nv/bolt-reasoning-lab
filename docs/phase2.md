@@ -107,3 +107,13 @@ Each path handled the same 54 short requests with one slot. All completed. The p
 All 36 model pairs returned identical final text, input counts and generated token counts. All logs matched the exact triples. The median of the 36 paired Switchyard-minus-direct differences was **+0.93 ms**. This includes inference variability and differs from subtracting the two medians. It is a measurement on localhost with one active request, not a guarantee of proxy overhead at load.
 
 Both paths scored 33/36 for equipment. All three misses were the same local E3 reply. It correctly said the excerpts lacked an applicable R-10 cleaning document but omitted the reason that the supplied document concerned R-11. We counted that as a miss under the original key. There were no wrong-equipment recommendations. This is a policy response problem, independent of the model and gateway.
+
+### Follow-up • Explain the mismatch locally
+
+The optional `python3 phase2/paired.py --explain` uses trusted equipment and task fields to explain exclusions. Use a clean output directory for a new live run. The default reproduces the original response policy.
+
+Run `python3 phase2/replay.py` to check the 18 local records per path without loading either server. [All six distinct replies](../results/phase2/local-replay.json) were reviewed after replay. E3 now names RT-08 and R-11 alongside the missing R-10 match. B4 separates inspection from cleaning. The clarification prompts were unchanged. This fixes the observed omission on these fixtures. It was a targeted regression check after grading. It does not change the reported 51/54 or establish accuracy on unseen examples.
+
+## What to take forward
+
+Use medium with the revised prompt as the simple equipment baseline. Use off for the tested extraction workflow. When reliable metadata is available, test the explanatory local policy on held-out cases. Direct calls suffice for this single client. Switchyard offers shared route configuration with the same outputs here. It did not supply the business rules. The next comparison should run these two paths under concurrent long-context load with imperfect metadata, including missing IDs, aliases and stale revisions.

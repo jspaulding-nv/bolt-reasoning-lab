@@ -26,3 +26,17 @@ def local_reply(route, unit):
     if route == "missing":
         return f"Os trechos fornecidos não identificam um documento de limpeza aplicável a {unit}."
     raise ValueError(route)
+
+
+def explained_reply(route, unit, documents):
+    """Use trusted document fields to explain why no candidate applies."""
+    base = local_reply(route, unit)
+    if route != "missing":
+        return base
+    reasons = []
+    for doc in documents:
+        if doc["unit"] != unit:
+            reasons.append(f"{doc['code']} trata de outro equipamento ({doc['unit']}).")
+        elif doc["task"] == "inspection":
+            reasons.append(f"{doc['code']} trata de inspeção, não de limpeza.")
+    return " ".join([base, *dict.fromkeys(reasons)])

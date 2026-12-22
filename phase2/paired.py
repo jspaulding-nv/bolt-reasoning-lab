@@ -5,8 +5,7 @@ import time
 
 from expanded import P, docs, lookup
 from lab import call, modes, prompt
-from router import choose, local_reply
-from switchyard_rust.server import Server
+from router import choose, explained_reply, local_reply
 
 
 def fields(k):
@@ -27,7 +26,7 @@ def fields(k):
     )
 
 
-def route(k, r, via):
+def route(k, r, via, explain=False):
     args = fields(k)
     start = time.perf_counter()
     m = choose(*args)
@@ -41,7 +40,9 @@ def route(k, r, via):
             mode=m,
             seed=seed,
             via="local",
-            answer=local_reply(m, args[1]),
+            answer=explained_reply(m, args[1], args[2])
+            if explain
+            else local_reply(m, args[1]),
             status=None,
             finish="local",
             generated=0,
@@ -52,6 +53,17 @@ def route(k, r, via):
 
 
 def main():
+    import argparse
+
+    from switchyard_rust.server import Server
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--explain",
+        action="store_true",
+        help="Use the post-run metadata explanation in local replies",
+    )
+    options = parser.parse_args()
     ids = list(lookup) + [f"L{i}" for i in range(1, 7)]
     with (
         Server("phase2/routes.toml", 18714),
@@ -68,7 +80,7 @@ def main():
                 if (i + r) % 2:
                     arms.reverse()
                 for via, f in arms:
-                    a = route(k, r, via)
+                    a = route(k, r, via, options.explain)
                     print(json.dumps(a, ensure_ascii=False), file=f, flush=True)
                     print(k, r, via, a["finish"], round(a["seconds"], 3), flush=True)
 
