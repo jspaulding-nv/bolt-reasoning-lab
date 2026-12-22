@@ -56,3 +56,17 @@ Run `python3 phase2/grade.py verify A` offline to read saved grades, validate ro
 | Off | 15/18 | 17/18 | 0.68 s | 0.83 s | 35.5 |
 
 All responses completed. Medium cleared the initial screen on these repeated prompts. Its median was 63% lower than revised on and 39% lower than original on. The larger first figure partly reflects a slowdown in full reasoning after the prompt change. Off listed both documents without seeking clarification on E4 repetition 1. There were no wrong-unit choices. The revised prompt was designed after seeing the pilot, so the harder cases are the more informative test.
+
+## B • Harder examples
+
+[54 responses and grades](../results/phase2/B.jsonl) · [Fixture definitions](../phase2/expanded.py)
+
+| Mode | Correct | Median time | Median tokens |
+|---|---:|---:|---:|
+| On | 18/18 | 7.35 s | 516.5 |
+| Medium | 18/18 | 3.18 s | 207.5 |
+| Off | 15/18 | 0.92 s | 41.5 |
+
+All 54 completed. B6 asked about an unspecified reactor with evidence for R-11 and R-100. Off assumed R-100 in repetition 1 and R-11 in repetitions 2 and 3. These were unsupported choices. No mode selected an incorrect unit for a named ID. All modes caught both the conflicting claims in B3 and the inspection-only mismatch in B4.
+
+Across A and B combined, medium and on both scored 36/36. Median latency fell from 8.37 s to 3.13 s (63%). Off scored 32/36 at 0.85 s. The two ambiguous cases account for all four misses. Run `python3 phase2/compare.py` to recompute the combined figures and check paired seeds. Equipment labels reflect a review by the coding assistant with mode labels hidden. No independent domain reviewer has validated these grades.
