@@ -70,3 +70,17 @@ All responses completed. Medium cleared the initial screen on these repeated pro
 All 54 completed. B6 asked about an unspecified reactor with evidence for R-11 and R-100. Off assumed R-100 in repetition 1 and R-11 in repetitions 2 and 3. These were unsupported choices. No mode selected an incorrect unit for a named ID. All modes caught both the conflicting claims in B3 and the inspection-only mismatch in B4.
 
 Across A and B combined, medium and on both scored 36/36. Median latency fell from 8.37 s to 3.13 s (63%). Off scored 32/36 at 0.85 s. The two ambiguous cases account for all four misses. Run `python3 phase2/compare.py` to recompute the combined figures and check paired seeds. Equipment labels reflect a review by the coding assistant with mode labels hidden. No independent domain reviewer has validated these grades.
+
+## C • Long context
+
+The actual inputs ranged from 9,932 to 9,962 tokens. Each row is six completed requests, one per case. Timings are medians in seconds. Prompt and generation times come from the server and can overlap across requests. Their medians need not add to the client median.
+
+| Concurrent requests | Mode | Correct | Client | Prompt | Generation | Generated tokens |
+|---:|---|---:|---:|---:|---:|---:|
+| 1 | On | 6/6 | 19.65 | 6.64 | 12.95 | 946 |
+| 1 | Medium | 6/6 | 10.72 | 6.65 | 4.02 | 293.5 |
+| 1 | Off | 4/6 | 7.29 | 6.64 | 0.60 | 44 |
+
+[Single-request records](../results/phase2/C1.jsonl). Medium reduced median latency by 45%. The same six short inputs with matched seeds took 7.89 s on, 3.44 s medium and 0.96 s off. With longer inputs, prompt processing consumed nearly the entire off-mode latency.
+
+Off called inspection document IN-02 applicable to cleaning in B4. This is a wrong task on the right unit. In B3 it requested clarification but described two mutually exclusive claims as two valid documents. The strict key requires explicitly flagging the conflict. Counting clarification alone would raise off to 5/6. For E4 we credited explicit instructions to seek clarification, consistent with Phase 1.
