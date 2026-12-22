@@ -80,7 +80,12 @@ The actual inputs ranged from 9,932 to 9,962 tokens. Each row is six completed r
 | 1 | On | 6/6 | 19.65 | 6.64 | 12.95 | 946 |
 | 1 | Medium | 6/6 | 10.72 | 6.65 | 4.02 | 293.5 |
 | 1 | Off | 4/6 | 7.29 | 6.64 | 0.60 | 44 |
+| 3 | On | 6/6 | 34.60 | 10.93 | 22.12 | 662 |
+| 3 | Medium | 6/6 | 28.29 | 13.17 | 11.87 | 348.5 |
+| 3 | Off | 6/6 | 21.89 | 11.27 | 5.99 | 66 |
 
 [Single-request records](../results/phase2/C1.jsonl). Medium reduced median latency by 45%. The same six short inputs with matched seeds took 7.89 s on, 3.44 s medium and 0.96 s off. With longer inputs, prompt processing consumed nearly the entire off-mode latency.
 
 Off called inspection document IN-02 applicable to cleaning in B4. This is a wrong task on the right unit. In B3 it requested clarification but described two mutually exclusive claims as two valid documents. The strict key requires explicitly flagging the conflict. Counting clarification alone would raise off to 5/6. For E4 we credited explicit instructions to seek clarification, consistent with Phase 1.
+
+[Three-slot records](../results/phase2/C3.jsonl). The advantage of medium over full fell to **18.2%** with three simultaneous requests, below the 25% target. Off passed both B3 and B4 this time. Identical prompts and seeds did not guarantee identical generations across server configurations. Do not infer that concurrency improves quality from a single sample per case. The extra client time includes contention while the server processes the other inputs. This experiment compares per-request latency, not aggregate throughput.
