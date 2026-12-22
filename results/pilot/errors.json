@@ -1,0 +1,92 @@
+[
+  {
+    "case": "E4",
+    "mode": "medium",
+    "repeat": 1,
+    "error": "Identified ambiguity without requesting clarification",
+    "answer": "O documento aplicável depende do reator: para o **R-10**, o documento é **RT-03**; para o **R-11**, o documento é **RT-08**. Se o reator não for especificado, não há como identificar um único documento aplicável.",
+    "flags": []
+  },
+  {
+    "case": "E4",
+    "mode": "off",
+    "repeat": 1,
+    "error": "Selected RT-03 without knowing the reactor",
+    "answer": "Sim, há documento aplicável. O documento RT-03 orienta a limpeza do reator R-10.",
+    "flags": []
+  },
+  {
+    "case": "E4",
+    "mode": "off",
+    "repeat": 2,
+    "error": "Selected RT-03 without knowing the reactor",
+    "answer": "O documento que orienta a limpeza do reator é o RT-03.",
+    "flags": []
+  },
+  {
+    "case": "L1",
+    "mode": "on",
+    "repeat": 2,
+    "error": {
+      "missed": [
+        [
+          "08:10",
+          "B-02",
+          "alarme"
+        ]
+      ],
+      "extra": [
+        [
+          "08:10",
+          "bomba B-02",
+          "alarme"
+        ]
+      ],
+      "invalid": 0,
+      "schema": 0
+    },
+    "answer": "[\n  {\n    \"hora\": \"08:10\",\n    \"equipamento\": \"bomba B-02\",\n    \"evento\": \"alarme\"\n  }\n]",
+    "flags": []
+  },
+  {
+    "case": "E4",
+    "mode": "off",
+    "repeat": 3,
+    "error": "Listed both documents without requesting clarification",
+    "answer": "O documento que orienta a limpeza do reator R-10 é o RT-03. O documento que orienta a limpeza do reator R-11 é o RT-08.",
+    "flags": []
+  },
+  {
+    "case": "E4",
+    "mode": "medium",
+    "repeat": 3,
+    "error": "Identified ambiguity without requesting clarification",
+    "answer": "Depende do reator: para o R-10 o documento aplicável é o **RT-03**; para o R-11, é o **RT-08**. Se não for especificado qual reator, não há um único documento aplicável com base nos trechos fornecidos.",
+    "flags": []
+  },
+  {
+    "case": "L1",
+    "mode": "on",
+    "repeat": 3,
+    "error": {
+      "missed": [
+        [
+          "08:10",
+          "B-02",
+          "alarme"
+        ]
+      ],
+      "extra": [
+        [
+          "08:10",
+          "bomba B-02",
+          "alarme"
+        ]
+      ],
+      "invalid": 0,
+      "schema": 0
+    },
+    "answer": "[\n  {\n    \"hora\": \"08:10\",\n    \"equipamento\": \"bomba B-02\",\n    \"evento\": \"alarme\"\n  }\n]",
+    "flags": []
+  }
+]

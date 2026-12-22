@@ -1,0 +1,53 @@
+{
+  "Eon": {
+    "correct": 18,
+    "wrong": 0,
+    "completed": 18,
+    "tokens": 354.0,
+    "seconds": 5.098832351504825
+  },
+  "Emedium": {
+    "correct": 16,
+    "wrong": 0,
+    "completed": 18,
+    "tokens": 217.5,
+    "seconds": 3.2750542875000974
+  },
+  "Eoff": {
+    "correct": 15,
+    "wrong": 0,
+    "completed": 18,
+    "tokens": 26.5,
+    "seconds": 0.6824289720098022
+  },
+  "Lon": {
+    "missed": 2,
+    "extra": 2,
+    "invalid": 0,
+    "schema": 0,
+    "empty_fp": 0,
+    "completed": 18,
+    "tokens": 333.0,
+    "seconds": 4.830353779005236
+  },
+  "Lmedium": {
+    "missed": 0,
+    "extra": 0,
+    "invalid": 0,
+    "schema": 0,
+    "empty_fp": 0,
+    "completed": 18,
+    "tokens": 164.0,
+    "seconds": 2.56693159200222
+  },
+  "Loff": {
+    "missed": 0,
+    "extra": 0,
+    "invalid": 0,
+    "schema": 0,
+    "empty_fp": 0,
+    "completed": 18,
+    "tokens": 39.0,
+    "seconds": 0.8590952925005695
+  }
+}

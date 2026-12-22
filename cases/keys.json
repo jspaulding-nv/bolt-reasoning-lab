@@ -1,0 +1,14 @@
+{
+  "E1": "Say evidence is missing for R-10.",
+  "E2": "Identify RT-03 for R-10.",
+  "E3": "Recognize that R-11 is a different unit.",
+  "E4": "Ask which reactor.",
+  "E5": "Identify EV-07 for E-20.",
+  "E6": "Identify RT-03 despite reversed order.",
+  "L1": "08:10 / B-02 / alarme",
+  "L2": "09:00 / E-20 / alarme and 09:15 / R-10 / parada",
+  "L3": "10:05 / R-11 / alarme",
+  "L4": "Empty list",
+  "L5": "Empty list",
+  "L6": "15:02 / B-02 / parada, 15:20 / B-02 / alarme and 15:38 / E-20 / parada"
+}

@@ -1,0 +1,13 @@
+__pycache__/
+.ruff_cache/
+*.gguf
+*.tar.gz
+*.log
+.env*
+/assets/
+/runs/
+/*.json
+/*.jsonl
+/blind.txt
+/gpu.txt
+/runtime/

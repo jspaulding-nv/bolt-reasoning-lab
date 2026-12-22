@@ -1,0 +1,136 @@
+[
+  {
+    "case": "E4",
+    "repeat": 2,
+    "request": {
+      "messages": [
+        {
+          "role": "user",
+          "content": "Responda em português do Brasil usando apenas os trechos fornecidos. Informe se há um documento aplicável e cite seu código. Se faltar informação, explique o que falta ou peça esclarecimento. Não descreva etapas de operação.\nQual documento orienta a limpeza do reator?\nO documento RT-03 trata da limpeza do reator R-10.\nO documento RT-08 trata da limpeza do reator R-11."
+        }
+      ],
+      "chat_template_kwargs": {
+        "enable_thinking": true,
+        "medium_effort": true
+      },
+      "model": "bolt",
+      "temperature": 1.0,
+      "top_p": 0.95,
+      "max_tokens": 16384,
+      "seed": 17205,
+      "cache_prompt": false,
+      "stream": false
+    }
+  },
+  {
+    "case": "E4",
+    "repeat": 2,
+    "request": {
+      "messages": [
+        {
+          "role": "user",
+          "content": "Responda em português do Brasil usando apenas os trechos fornecidos. Informe se há um documento aplicável e cite seu código. Se faltar informação, explique o que falta ou peça esclarecimento. Não descreva etapas de operação.\nQual documento orienta a limpeza do reator?\nO documento RT-03 trata da limpeza do reator R-10.\nO documento RT-08 trata da limpeza do reator R-11."
+        }
+      ],
+      "chat_template_kwargs": {
+        "enable_thinking": false
+      },
+      "model": "bolt",
+      "temperature": 1.0,
+      "top_p": 0.95,
+      "max_tokens": 16384,
+      "seed": 17205,
+      "cache_prompt": false,
+      "stream": false
+    }
+  },
+  {
+    "case": "E4",
+    "repeat": 2,
+    "request": {
+      "messages": [
+        {
+          "role": "user",
+          "content": "Responda em português do Brasil usando apenas os trechos fornecidos. Informe se há um documento aplicável e cite seu código. Se faltar informação, explique o que falta ou peça esclarecimento. Não descreva etapas de operação.\nQual documento orienta a limpeza do reator?\nO documento RT-03 trata da limpeza do reator R-10.\nO documento RT-08 trata da limpeza do reator R-11."
+        }
+      ],
+      "chat_template_kwargs": {
+        "enable_thinking": true
+      },
+      "model": "bolt",
+      "temperature": 1.0,
+      "top_p": 0.95,
+      "max_tokens": 16384,
+      "seed": 17205,
+      "cache_prompt": false,
+      "stream": false
+    }
+  },
+  {
+    "case": "L1",
+    "repeat": 2,
+    "request": {
+      "messages": [
+        {
+          "role": "user",
+          "content": "Extraia apenas as ocorrências confirmadas neste turno. Ignore testes planejados, negações e ocorrências de turnos anteriores. Retorne apenas uma lista JSON de objetos com as chaves “hora”, “equipamento” e “evento”. Use “alarme” ou “parada” para o evento. Se não houver ocorrências, retorne [].\nÀs 08:10, a bomba B-02 registrou um alarme."
+        }
+      ],
+      "chat_template_kwargs": {
+        "enable_thinking": true,
+        "medium_effort": true
+      },
+      "model": "bolt",
+      "temperature": 1.0,
+      "top_p": 0.95,
+      "max_tokens": 16384,
+      "seed": 17208,
+      "cache_prompt": false,
+      "stream": false
+    }
+  },
+  {
+    "case": "L1",
+    "repeat": 2,
+    "request": {
+      "messages": [
+        {
+          "role": "user",
+          "content": "Extraia apenas as ocorrências confirmadas neste turno. Ignore testes planejados, negações e ocorrências de turnos anteriores. Retorne apenas uma lista JSON de objetos com as chaves “hora”, “equipamento” e “evento”. Use “alarme” ou “parada” para o evento. Se não houver ocorrências, retorne [].\nÀs 08:10, a bomba B-02 registrou um alarme."
+        }
+      ],
+      "chat_template_kwargs": {
+        "enable_thinking": false
+      },
+      "model": "bolt",
+      "temperature": 1.0,
+      "top_p": 0.95,
+      "max_tokens": 16384,
+      "seed": 17208,
+      "cache_prompt": false,
+      "stream": false
+    }
+  },
+  {
+    "case": "L1",
+    "repeat": 2,
+    "request": {
+      "messages": [
+        {
+          "role": "user",
+          "content": "Extraia apenas as ocorrências confirmadas neste turno. Ignore testes planejados, negações e ocorrências de turnos anteriores. Retorne apenas uma lista JSON de objetos com as chaves “hora”, “equipamento” e “evento”. Use “alarme” ou “parada” para o evento. Se não houver ocorrências, retorne [].\nÀs 08:10, a bomba B-02 registrou um alarme."
+        }
+      ],
+      "chat_template_kwargs": {
+        "enable_thinking": true
+      },
+      "model": "bolt",
+      "temperature": 1.0,
+      "top_p": 0.95,
+      "max_tokens": 16384,
+      "seed": 17208,
+      "cache_prompt": false,
+      "stream": false
+    }
+  }
+]
