@@ -89,3 +89,21 @@ The actual inputs ranged from 9,932 to 9,962 tokens. Each row is six completed r
 Off called inspection document IN-02 applicable to cleaning in B4. This is a wrong task on the right unit. In B3 it requested clarification but described two mutually exclusive claims as two valid documents. The strict key requires explicitly flagging the conflict. Counting clarification alone would raise off to 5/6. For E4 we credited explicit instructions to seek clarification, consistent with Phase 1.
 
 [Three-slot records](../results/phase2/C3.jsonl). The advantage of medium over full fell to **18.2%** with three simultaneous requests, below the 25% target. Off passed both B3 and B4 this time. Identical prompts and seeds did not guarantee identical generations across server configurations. Do not infer that concurrency improves quality from a single sample per case. The extra client time includes contention while the server processes the other inputs. This experiment compares per-request latency, not aggregate throughput.
+
+## D and E • Same rules, two paths
+
+[Direct results](../results/phase2/D.jsonl) · [Switchyard results](../results/phase2/E.jsonl) · [Rules](../phase2/router.py) · [Route configuration](../phase2/routes.toml)
+
+Each path handled the same 54 short requests with one slot. All completed. The policy assigned 15 clear matches to medium, three conflicts to full and 18 logs to off. Six clarification requests and 12 missing-evidence messages were answered locally. This bypassed inference on one third of the test mix. That fraction depends on the case distribution.
+
+| Scope per path | Correct on each path | Direct median | Switchyard median |
+|---|---:|---:|---:|
+| All decisions including local replies | 51/54 | 0.857 s | 0.860 s |
+| Only requests reaching Bolt | 36/36 | 1.818 s | 1.820 s |
+| Medium | 15/15 | 2.474 s | 2.478 s |
+| On | 3/3 | 8.625 s | 8.622 s |
+| Off | 18/18 | 0.857 s | 0.860 s |
+
+All 36 model pairs returned identical final text, input counts and generated token counts. All logs matched the exact triples. The median of the 36 paired Switchyard-minus-direct differences was **+0.93 ms**. This includes inference variability and differs from subtracting the two medians. It is a measurement on localhost with one active request, not a guarantee of proxy overhead at load.
+
+Both paths scored 33/36 for equipment. All three misses were the same local E3 reply. It correctly said the excerpts lacked an applicable R-10 cleaning document but omitted the reason that the supplied document concerned R-11. We counted that as a miss under the original key. There were no wrong-equipment recommendations. This is a policy response problem, independent of the model and gateway.

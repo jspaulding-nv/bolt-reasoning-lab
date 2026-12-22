@@ -125,3 +125,26 @@ if "E" in data:
                 3,
             ),
         )
+
+if "E" in data:
+    routes = {
+        "medium": ["E2", "E5", "E6", "B1", "B5"],
+        "on": ["B3"],
+        "clarify": ["E4", "B6"],
+        "missing": ["E1", "E3", "B2", "B4"],
+        "off": [f"L{i}" for i in range(1, 7)],
+    }
+    fixed = {key(a): a for a in pilot if a["case"].startswith("L")}
+    fixed.update({key(a): a for a in data["A"] + data["B"]})
+    for stage, via in [("D", "direct"), ("E", "switchyard")]:
+        g = data[stage]
+        for a in g:
+            assert a["case"] in routes[a["mode"]]
+            if a["mode"] in modes:
+                assert a["via"] == via
+                ref = fixed[key(a)]
+                assert ref["seed"] == a["seed"] and ref["input"] == a["input"]
+            else:
+                assert a["via"] == "local" and a["generated"] == 0
+        print(stage, "route counts", Counter(a["mode"] for a in g))
+        summarize(stage + " calls", [a for a in g if a["via"] != "local"])
