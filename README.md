@@ -8,6 +8,8 @@ This lab compares three reasoning settings on one model, using 12 fictional exam
 
 **Start here** · [Read the cases](docs/cases.md) · [Check the scores](#verify-the-scores-without-a-gpu) · [Run the model](docs/run.md) · [See the next experiments](docs/method.md#next-experiments)
 
+**[Phase 2 experiments](docs/phase2.md)** cover prompt changes, difficult cases, concurrent requests and rules with and without NeMo Switchyard.
+
 ## What happened
 
 **Keep reasoning on for equipment questions under the original rubric.** Medium cut median latency by 36%, but twice it explained that the question was ambiguous without requesting clarification. With reasoning off, the model twice chose a document before it knew which reactor the question referred to.

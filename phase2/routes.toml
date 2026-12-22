@@ -1,0 +1,39 @@
+schema_version = 1
+
+[llm_clients.local]
+format = "openai_chat"
+base_url = "http://127.0.0.1:18713/v1"
+max_retries = 0
+
+[targets.bolt_on]
+id = "bolt"
+llm_client = "local"
+omit_body_fields = ["chat_template_kwargs", "reasoning_effort"]
+extra_body = { chat_template_kwargs = { enable_thinking = true } }
+
+[routes.on]
+id = "bolt-on"
+type = "passthrough"
+target = "bolt_on"
+
+[targets.bolt_medium]
+id = "bolt"
+llm_client = "local"
+omit_body_fields = ["chat_template_kwargs", "reasoning_effort"]
+extra_body = { chat_template_kwargs = { enable_thinking = true, medium_effort = true } }
+
+[routes.medium]
+id = "bolt-medium"
+type = "passthrough"
+target = "bolt_medium"
+
+[targets.bolt_off]
+id = "bolt"
+llm_client = "local"
+omit_body_fields = ["chat_template_kwargs", "reasoning_effort"]
+extra_body = { chat_template_kwargs = { enable_thinking = false } }
+
+[routes.off]
+id = "bolt-off"
+type = "passthrough"
+target = "bolt_off"
