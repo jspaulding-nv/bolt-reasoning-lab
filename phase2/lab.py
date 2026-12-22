@@ -1,9 +1,12 @@
 """Run from the repository root. Each stage writes a new file."""
 
-import json, time, sys, urllib.request, urllib.error
+import json
+import time
+import urllib.error
+import urllib.request
 from concurrent.futures import ThreadPoolExecutor
-from pathlib import Path
 from itertools import islice
+from pathlib import Path
 
 P = json.loads(Path("cases/prompts.json").read_text())
 modes = {

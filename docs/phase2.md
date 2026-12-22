@@ -15,3 +15,32 @@ Keep b11713, the pinned Bolt GGUF and sampling settings from the [pilot](run.md)
 ## Running A and B
 
 Use Python 3.12 and the [original server setup](run.md). From the repository root create an empty `runs/` directory, start `bash serve.sh` and wait for health. In another terminal run `python3 phase2/lab.py` and then `python3 phase2/expanded.py`. The first script warms each mode with EW. Output files are opened exclusively to protect earlier runs. Only prompts go to the model. Keys and grades stay local.
+
+## Running C through E
+
+After B, keep the one-slot server running for `python3 phase2/context.py 1`. Stop it, launch `bash phase2/server.sh 3` in the server terminal and wait for health. Run `python3 phase2/context.py 3`. Restart with `bash phase2/server.sh 1` for D and E. Each slot retains 32,768 tokens. The three-slot server allocates 98,304 total.
+
+[Context generator](../phase2/context.py) inserts 142 fictional inspection records before the relevant evidence and 142 after it. Each condition warms all modes, then runs E2, E4, B2, B3, B4 and B5 once per mode with the first short-run seed. Each group of three arrives serially or in a synchronized batch, with the next batch waiting for all three responses. Compare like cases across conditions. This is a controlled load test, without a real retrieval system.
+
+For D and E install [NeMo Switchyard 0.5.0](https://github.com/NVIDIA-NeMo/Switchyard/tree/v0.5.0) into a virtual environment. The native server is included in the Python wheel.
+
+```bash
+python3 -m pip install nemo-switchyard==0.5.0
+python3 phase2/test_router.py
+python3 phase2/probe.py
+python3 phase2/paired.py
+```
+
+The [probe](../phase2/probe.py) temporarily substitutes a loopback HTTP stub. It checks that even conflicting caller settings produce the intended Bolt flags and preserve the messages, seed, sampling settings, token cap and cache switch. The [paired runner](../phase2/paired.py) then starts Switchyard on port 18714, warms both paths and alternates which goes first across cases and repeats. It sends one request at a time using the short inputs. It measures elapsed seconds from policy selection through response decoding, excluding metadata preparation. Local replies include only rule and response construction time. They never reach Switchyard or the GPU.
+
+### What the policy knows
+
+The [Python rules](../phase2/router.py) accept trusted workflow, exact equipment ID and document metadata. These are hand-constructed fixtures, including whether each document covers cleaning or inspection. No answer keys or case IDs enter the rule function. Missing a required ID prompts a local clarification. No applicable cleaning record yields a local statement about the supplied excerpts only. One distinct applicable document selects medium. Multiple candidates or incomplete metadata use full reasoning. The known extraction workflow selects off. Unknown workflows use full reasoning.
+
+This assumes normalized IDs, a known workflow and accurate metadata. A missing field differs from an explicitly empty document list. The rules cannot detect stale revisions, contradictory copies with the same code or user intent errors. Validate those separately before deployment.
+
+## Reviewing a run
+
+Use `python3 phase2/grade.py blind A` to shuffle distinct equipment answers by case without mode labels. Review each against the [original keys](../cases/keys.json) and [new keys](../phase2/expanded.py). Identical answers for the same case share a grade within a stage. Mark every miss by its displayed zero-based number. Then run `python3 phase2/grade.py score A '{"2":"description of miss"}' 40` with your own exception dictionary and actual unique count. Use `{}` only if all reviewed answers pass. Log extraction uses exact multisets of triples. Existing scored files are protected from overwrite.
+
+Run `python3 phase2/grade.py verify A` offline to read saved grades, validate row coverage and recompute totals. Substitute B, C1, C3, D or E for other stages. The columns are group, total, complete, correct, median seconds, median generated tokens, median prompt milliseconds and median generation milliseconds. Missing timing fields are excluded. The calls group excludes local replies. This verifies aggregates, not the underlying judgment of Portuguese prose.
