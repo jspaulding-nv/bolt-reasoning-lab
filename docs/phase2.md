@@ -44,3 +44,15 @@ This assumes normalized IDs, a known workflow and accurate metadata. A missing f
 Use `python3 phase2/grade.py blind A` to shuffle distinct equipment answers by case without mode labels. Review each against the [original keys](../cases/keys.json) and [new keys](../phase2/expanded.py). Identical answers for the same case share a grade within a stage. Mark every miss by its displayed zero-based number. Then run `python3 phase2/grade.py score A '{"2":"description of miss"}' 40` with your own exception dictionary and actual unique count. Use `{}` only if all reviewed answers pass. Log extraction uses exact multisets of triples. Existing scored files are protected from overwrite.
 
 Run `python3 phase2/grade.py verify A` offline to read saved grades, validate row coverage and recompute totals. Substitute B, C1, C3, D or E for other stages. The columns are group, total, complete, correct, median seconds, median generated tokens, median prompt milliseconds and median generation milliseconds. Missing timing fields are excluded. The calls group excludes local replies. This verifies aggregates, not the underlying judgment of Portuguese prose.
+
+## A • Prompt revision
+
+[54 responses and grades](../results/phase2/A.jsonl) · [Exact instruction](../phase2/lab.py)
+
+| Mode | Pilot correct | Revised correct | Pilot median | Revised median | Revised median tokens |
+|---|---:|---:|---:|---:|---:|
+| On | 18/18 | 18/18 | 5.10 s | 8.56 s | 617 |
+| Medium | 16/18 | 18/18 | 3.28 s | 3.13 s | 206 |
+| Off | 15/18 | 17/18 | 0.68 s | 0.83 s | 35.5 |
+
+All responses completed. Medium cleared the initial screen on these repeated prompts. Its median was 63% lower than revised on and 39% lower than original on. The larger first figure partly reflects a slowdown in full reasoning after the prompt change. Off listed both documents without seeking clarification on E4 repetition 1. There were no wrong-unit choices. The revised prompt was designed after seeing the pilot, so the harder cases are the more informative test.
