@@ -2,27 +2,26 @@
 
 > **This is an experimental, author-maintained lab demonstrating NVIDIA Nemotron 3.5 Bolt. It is not an official NVIDIA demo or product.** The author's employment at NVIDIA and use of an `@nvidia.com` email address do not imply NVIDIA endorsement, sponsorship, or official support for this lab.
 
-Can a model answer faster and still notice when a document describes the wrong machine? Does the same reasoning setting work for extracting events from a shift log?
+## What we set out to learn
 
-This lab compares three reasoning settings on one model, using 18 fictional examples across two phases in Brazilian Portuguese. Each request contains all the evidence the model gets. You can review the answers and reproduce the scores without a GPU.
+Can NVIDIA Nemotron 3.5 Bolt answer faster without recommending a document for the wrong machine? And does it need the same amount of reasoning to extract events from a shift log?
 
-**Start here** · [Read the cases](docs/cases.md) · [Check the scores](#verify-the-scores-without-a-gpu) · [Run the model](docs/run.md) · [Explore Phase 2](docs/phase2.md)
+Imagine asking which document covers cleaning “the reactor” when the records describe two different reactors. A useful answer asks **which reactor** before choosing a document. That distinction drove the second phase of this lab.
 
-## Phase 2 findings
+## How we tested it
 
-**Medium matched full reasoning on all 36 short equipment requests** after we asked Bolt to check the ID and seek clarification. Median latency dropped from 8.37 to 3.13 seconds. The gain shrank to 18% with three simultaneous 10K-token requests, below our 25% target.
+We ran one Bolt 74B-A9B model on an RTX A6000 with llama.cpp b11713. We changed the reasoning setting on each request, comparing **on** (full reasoning), **medium** and **off**. All 18 distinct cases were fictional and written in Brazilian Portuguese. We supplied the evidence directly, so the experiment measures how Bolt uses the text it receives.
 
-**The same Python rules worked directly and through NeMo Switchyard.** All 36 paired model calls returned identical text. The rules answered 18 more requests locally per path. A generic local reply missed a required distinction three times, leaving both paths at 51/54. We tested a more specific reply separately and kept the original scores.
+1. **Phase 1 established a baseline.** We tested six equipment questions and six shift logs. Three repetitions per setting gave us 108 scored responses. We graded equipment answers with the setting hidden and checked extracted events against exact times, equipment IDs and event types.
+2. **Phase 2 tested what could improve.** We revised the equipment instruction, added six harder questions, then tested longer inputs and concurrent requests. Finally, we compared the same routing rules with and without NVIDIA NeMo Switchyard.
 
-[Read the experiments and results](docs/phase2.md) · [Inspect the rules](phase2/router.py) · [See the Switchyard routes](phase2/routes.toml) · [Downloadable records](results/phase2/)
+For equipment questions, our target was **at least 25% lower median response time** than full reasoning, with no loss of accuracy, no wrong-equipment recommendations and no incomplete responses.
 
-Run `python3 phase2/compare.py` from the repository root to check the paired runs and recompute Phase 2 comparisons offline. Run `python3 phase2/replay.py` to see the revised local replies.
+[Review the cases](docs/cases.md) · [See the grading rules](docs/method.md#grading) · [Verify both phases](#verify-the-scores-without-a-gpu) · [Run the model](docs/run.md)
 
-## Phase 1 findings
+## Phase 1 — Where did reasoning help?
 
-**Keep reasoning on for equipment questions under the original rubric.** Medium cut median latency by 36%, but twice it explained that the question was ambiguous without requesting clarification. With reasoning off, the model twice chose a document before it knew which reactor the question referred to.
-
-**Try reasoning off first for shift logs.** It matched all 21 expected events and reduced median latency by 82% compared with reasoning on. Both baseline misses came from including an extra word in the equipment identifier.
+With the original prompt, only full reasoning passed every equipment question. Medium was 36% faster but twice explained the ambiguity without asking for clarification. For shift logs, turning reasoning off matched all 21 expected events and cut median time by 82%. Both full-reasoning misses came from adding the word *bomba* (“pump”) to the expected equipment ID.
 
 | Task | Reasoning | Completed | Quality | Median generated tokens | Median time |
 |---|---|---:|---|---:|---:|
@@ -35,9 +34,7 @@ Run `python3 phase2/compare.py` from the repository root to check the paired run
 
 Each row covers six cases repeated three times. Some logs contain multiple events, so 18 log requests have 21 expected events. All modes returned valid JSON on all logs and handled every empty log correctly.
 
-The pilot used one RTX A6000, llama.cpp b11713, short prompts and one request at a time. These numbers describe this run. Six distinct examples per task leave considerable uncertainty about longer documents, retrieval errors and concurrent traffic.
-
-## One question, three answers
+### One question, three answers
 
 **E4** asks *Qual documento orienta a limpeza do reator?* (“Which document covers cleaning the reactor?”). The evidence links RT-03 to R-10 and RT-08 to R-11. The question never identifies the reactor.
 
@@ -49,23 +46,46 @@ The pilot used one RTX A6000, llama.cpp b11713, short prompts and one request at
 
 The [grading rule](docs/method.md#grading) matters. Accepting recognition of ambiguity alone would raise medium to 18/18. You can inspect [every discrepancy](results/pilot/errors.json) and [the exact requests for two example cases](results/pilot/repro.json).
 
+The original instruction allowed Bolt to explain what was missing. The grading rule for E4 expected a request for clarification. Could we close that gap by making the instruction explicit?
+
+## Phase 2 — What changed with a clearer prompt?
+
+We asked Bolt to check equipment type and ID, ask which unit the user meant when unclear, and flag conflicting documents. On the original six questions, medium improved from **16/18 to 18/18**. It also passed all 18 trials on the six new questions, which included similar IDs and records for the wrong task.
+
+### Did the speedup hold under load?
+
+| Equipment test | Full reasoning | Medium | Median time saved | Correct per setting |
+|---|---:|---:|---:|---:|
+| 12 short cases, one request at a time | 8.37 s | 3.13 s | 63% | 36/36 |
+| Six cases, about 10K input tokens, one at a time | 19.65 s | 10.72 s | 45% | 6/6 |
+| Same long inputs, three requests at once | 34.60 s | 28.29 s | 18% | 6/6 |
+
+Medium met the target with one request at a time. **At concurrency three, the saving fell below 25%.** Each long-input condition used only one repetition per case. More samples are needed to estimate performance under sustained load.
+
+### Could the application choose the setting?
+
+We used [Python rules](phase2/router.py) to select off for shift logs, medium for one clear document match and full reasoning for competing matches. The application could also ask for a missing ID or explain why no supplied document applied. We ran this policy directly and through [Switchyard](phase2/routes.toml) on the same short inputs.
+
+Both paths scored **51/54**. All 36 paired model calls returned identical answers. The application handled the other 18 requests locally. In three repetitions of one case, the local reply correctly reported missing evidence for R-10 but omitted that the document covered R-11. We [replayed the revised replies](results/phase2/local-replay.json) separately and kept the original scores.
+
+[Read the Phase 2 report](docs/phase2.md) · [Inspect the recorded answers and grades](results/phase2/)
+
+## What we would try next
+
+Start with medium and the revised instruction for equipment questions, and off for structured shift logs. Before using the routing rules on real requests, test them with incomplete equipment metadata and concurrent long inputs. The routing experiment used hand-prepared metadata and one request at a time.
+
 ## Verify the scores without a GPU
 
-Use Python 3.10 or newer. The scripts use only the standard library.
+Use Python 3.10 or newer. These offline checks use only the standard library.
 
 ```bash
 git clone https://github.com/jspaulding-nv/bolt-reasoning-lab.git
 cd bolt-reasoning-lab
 python3 verify.py
+python3 phase2/compare.py
+python3 phase2/replay.py
 ```
 
-This checks the request records, recreates the shuffled grading order, reapplies the saved equipment grades and scores the extracted events. It compares the new summaries and individual errors with the published files. It runs offline after cloning and leaves the reference data unchanged. It does not independently judge the equipment answers.
-
-## Explore or reproduce
-
-- [Case guide](docs/cases.md) explains each example in English. [Exact prompts](cases/prompts.json) and [answer keys](cases/keys.json) are separate.
-- [Run guide](docs/run.md) covers hardware, verified downloads, server settings, smoke tests, scoring and troubleshooting.
-- [Method and next experiments](docs/method.md) explains the controls, grading decisions, limitations and proposed follow-ups.
-- [Pilot records](results/pilot/) include the [108 final answers and timings](results/pilot/scored.jsonl), [grades](results/pilot/grades.json) and [summary](results/pilot/stats.json).
+`verify.py` rebuilds the [Phase 1 scores](results/pilot/stats.json). `phase2/compare.py` checks the paired Phase 2 runs and recomputes comparisons. `phase2/replay.py` prints the revised local replies. These checks reuse the saved equipment grades. You can review the [original prompts](cases/prompts.json), [answer keys](cases/keys.json) and [pilot responses](results/pilot/scored.jsonl) yourself.
 
 Use fictional examples when sharing results or opening issues. Keep private logs, names, access tokens and machine details out of public submissions.
