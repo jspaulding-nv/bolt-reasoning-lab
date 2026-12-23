@@ -100,3 +100,20 @@ For detailed answers with about 10K input tokens, medium generated 56% fewer tok
 Off sometimes dropped a comparison or a condition. The two long detailed misses involved an unsupported authorization condition and a statement that all records covered different units despite a shared scope. Both preserved the primary document selection. A narrower rubric could credit these. No answer recommended the evaporator procedure for the requested reactor.
 
 Use `python3 -m phase3.lengths` after B and C with the same server running. It retokenizes only the final answer using `/tokenize` and saves `runs/p3lengths.json`. The difference from the server completion count can include control tokens and tokenization boundaries. We do not label that difference as an exact reasoning count. Modes ran in batches, so differences in prompt scheduling also affect the elapsed times. The workload is too small for general speed claims.
+
+## Results D • Simple text tasks and exact interfaces
+
+[36 graded responses](../results/phase3/D.jsonl). All completed. Each workflow has only two prompts. Combining tasks, on passed 11/12 (median 10.74 s), medium 10/12 (6.09 s) and off 9/12 (1.23 s).
+
+| Task | On | Medium | Off |
+|---|---|---|---|
+| Classification | 1/2 | 2/2 | 1/2 |
+| Clarity | 2/2 | 2/2 | 1/2 |
+| Search rewrite | 2/2 | 2/2 | 2/2 |
+| Formatting | 2/2 | 2/2 | 2/2 |
+| Answer evaluation | 2/2 | 0/2 | 2/2 |
+| Short title | 2/2 | 2/2 | 1/2 |
+
+On returned the Portuguese spelling `extração` where the exact interface expected `extracao`. Medium returned both correct booleans under `valid` instead of `valida`. Off misclassified an extraction request as a lookup, requested clarification despite an explicit ID and exceeded a six-word title limit by one word.
+
+For the two search rewrites, median generation was 1,005 tokens on, 286 medium and 23.5 off. The corresponding median times were 20.68 s, 7.92 s and 1.46 s. All rewrites retained the required IDs and constraints. This makes rewriting a candidate for testing off on a wider set. Using it for every short task would also introduce the observed classification errors.
