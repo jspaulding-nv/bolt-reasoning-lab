@@ -67,3 +67,19 @@ Run `python3 -m phase3.followup` and copy the resulting `runs/p3followup.jsonl` 
 All modes handled the 12 negative logs correctly. The six invalid responses wrapped the list in Markdown fences. Under strict parsing no items from these responses count. Removing just the fences in a separate diagnostic would restore four exact responses (47/54). L03a and L03c still turned a return to service into an alarm. L07b merged two equipment tags into one. Syntax and event selection need separate checks.
 
 **Correction case L06a.** The note reads “12:03 alarme no E-09. Corrigindo a tag: era E-90, não E-09.” On produced `[]` after 931 generated tokens and a normal stop. Medium returned the corrected E-90 and off returned the original E-09. This is an observed omission on synthetic text. A normal stop and valid JSON rule out truncation and parser rejection for this instance. They do not establish why the model omitted it.
+
+## Results B • Correct document selection can coexist with unsupported claims
+
+[27 graded answers](../results/phase3/B.jsonl). All requests completed. The coding assistant reviewed shuffled final answers with reasoning labels hidden. This is one judgment per answer without independent expert review.
+
+| Reasoning | Strictly grounded | Median tokens | Median time |
+|---|---:|---:|---:|
+| On | 7/9 | 1,703 | 41.32 s |
+| Medium | 9/9 | 840 | 19.73 s |
+| Off | 6/9 | 155 | 4.78 s |
+
+**G1 passed in all modes.** Every answer identified that R-42 lacked the requested procedure and distinguished the evaporator from the other reactor. There were no direct wrong-unit recommendations in B. The test does not reproduce every type of equipment confusion.
+
+**G9 illustrates a different failure.** A document excluded internal work from its coverage. On and off extended that into a blanket prohibition on all internal work. In G6, on incorrectly described one record as the only source for T-08 even though it also cited a second T-08 record. These three answers had the central mappings right. We charged the unsupported assertions under the grounding instruction. If grading only the minimum mappings and required clarifications, the scores would be 9/9 on, 9/9 medium and 7/9 off.
+
+Off also accepted mutually exclusive documents without clarification in G4 and failed to clarify the requested reactor in G5. We accepted a question explicitly offering the two unit-specific alternatives as clarification. Paragraph count was not a scoring criterion.
