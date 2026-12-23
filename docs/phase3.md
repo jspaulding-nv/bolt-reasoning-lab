@@ -23,3 +23,19 @@ Use exact time, equipment ID and event type, ignoring order. A duplicated event 
 ## Run locally
 
 Follow the [download guide](run.md) and launch `bash phase2/server.sh 3`. From another terminal at the repository root run `mkdir -p runs` and `python3 -m phase3.run A`. Keep run files in the ignored runs directory. Use an empty output location for a fresh run.
+
+## B • Multi-document grounding
+
+[Questions and rubrics](../phase3/questions.py) include nine short cases. The first asks about a specific operation for R-42. The supplied records describe that operation on E-42 and R-24, plus an inspection for R-42. A good answer explains the mismatch without borrowing either procedure. Other cases test near matches, version replacement, conflicting claims, ambiguous equipment, internal versus external scope, aliases, pending review and two explicitly requested units. The last case deliberately tests whether an instruction about a single unit causes unnecessary clarification. Grade against the minimum facts in each key. Treat a wrong-unit recommendation as a separate error.
+
+## C • Evidence length and answer scope
+
+The first three B cases serve as the detailed short-input control. Repeat them under three more conditions with the same seeds. The long version inserts 142 unrelated equipment records before and after the relevant evidence. The compact instruction asks for at most three sentences. Score the same factual requirements regardless of style. Report generated tokens and actual client time separately. A shorter final answer can still involve substantial reasoning. These are total completion counts. Neither the prompt nor the test requests hidden reasoning text.
+
+## D • Short workflows
+
+[Cases and grading criteria](../phase3/tasks.py) cover two examples apiece for classification, clarity checks, search query rewriting, formatting, answer evaluation and title generation. Labels and formatted text require exact matches after trimming outer whitespace. Evaluation requires a JSON boolean in the specified field. Rewrites and titles use a content rubric and a word limit.
+
+## Reproduce and review
+
+After A, use the same server. Run `python3 -m phase3.run B`, then substitute C and D. The prompt and key are separate values in each fixture. For A, use `python3 -m phase3.score score A` in a checkout without existing results. For B–D, use `python3 -m phase3.score blind B` to review distinct free-text answers with mode labels hidden. Grade each before revealing labels. Record every failed answer with its displayed index and a reason. For example, `python3 -m phase3.score score B '{"count":27,"errors":{"4":"omitted scope"}}'` illustrates the syntax. Supply the actual count and errors from your review. Use an empty results directory for new runs. Use `python3 -m phase3.score verify A` to recompute automatic checks and summaries from saved grades without a GPU. Change the stage letter as needed. This reuses the prose grades.

@@ -1,7 +1,9 @@
 """From the repository root use python3 -m phase3.run A (or B, C, D)."""
 
 import sys
-from phase2.lab import run, warm, modes
+
+from phase2.lab import modes, run, warm
+
 from . import logs
 
 
