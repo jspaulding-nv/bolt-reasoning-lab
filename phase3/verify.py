@@ -128,3 +128,16 @@ if __name__ == "__main__":
         pipeline()
     if (out / "followup.jsonl").exists():
         followup()
+    if (out / "lengths.json").exists():
+        from .lengths import summarize
+        import json
+
+        values = json.loads((out / "lengths.json").read_text())
+        counts = {
+            (a["case"], a["mode"]): a["generated"]
+            for stage in ("B", "C")
+            for a in read(out / (stage + ".jsonl"))
+        }
+        assert len(values) == len({(a["case"], a["mode"]) for a in values}) == 36
+        assert all(counts[a["case"], a["mode"]] == a["generated"] for a in values)
+        summarize(values)

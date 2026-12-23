@@ -83,3 +83,20 @@ All modes handled the 12 negative logs correctly. The six invalid responses wrap
 **G9 illustrates a different failure.** A document excluded internal work from its coverage. On and off extended that into a blanket prohibition on all internal work. In G6, on incorrectly described one record as the only source for T-08 even though it also cited a second T-08 record. These three answers had the central mappings right. We charged the unsupported assertions under the grounding instruction. If grading only the minimum mappings and required clarifications, the scores would be 9/9 on, 9/9 medium and 7/9 off.
 
 Off also accepted mutually exclusive documents without clarification in G4 and failed to clarify the requested reactor in G5. We accepted a question explicitly offering the two unit-specific alternatives as clarification. Paragraph count was not a scoring criterion.
+
+## Results C • The effect of requested detail
+
+[Graded answers](../results/phase3/C.jsonl) · [Visible token counts](../results/phase3/lengths.json). Each cell uses three matched questions. The short detailed control comes from B, cases G1–G3. The remaining 27 responses come from C. All completed. Each entry below gives **median total tokens / median visible tokens / median client seconds**, followed by the number passing out of three.
+
+| Evidence and request | On | Medium | Off |
+|---|---|---|---|
+| Short, detailed | 1,651 / 269 / 41.32 (3) | 856 / 259 / 20.33 (3) | 155 / 154 / 4.78 (3) |
+| Short, compact | 1,057 / 94 / 24.56 (3) | 437 / 98 / 10.65 (3) | 89 / 88 / 3.37 (1) |
+| Long, detailed | 2,261 / 284 / 75.56 (3) | 1,006 / 277 / 43.60 (3) | 220 / 219 / 26.10 (1) |
+| Long, compact | 1,347 / 94 / 52.96 (3) | 479 / 112 / 31.90 (3) | 64 / 63 / 22.22 (1) |
+
+For detailed answers with about 10K input tokens, medium generated 56% fewer tokens than on with similar visible answer lengths. With medium fixed, requesting up to three sentences lowered median total tokens by 52% and median latency by 27%. On these same three questions the concise answer retained the required details. This is a prompt comparison, not a hard generation cap. We graded factual content, not sentence count.
+
+Off sometimes dropped a comparison or a condition. The two long detailed misses involved an unsupported authorization condition and a statement that all records covered different units despite a shared scope. Both preserved the primary document selection. A narrower rubric could credit these. No answer recommended the evaporator procedure for the requested reactor.
+
+Use `python3 -m phase3.lengths` after B and C with the same server running. It retokenizes only the final answer using `/tokenize` and saves `runs/p3lengths.json`. The difference from the server completion count can include control tokens and tokenization boundaries. We do not label that difference as an exact reasoning count. Modes ran in batches, so differences in prompt scheduling also affect the elapsed times. The workload is too small for general speed claims.
