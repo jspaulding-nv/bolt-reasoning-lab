@@ -2,7 +2,11 @@
 
 [Lab overview](../README.md) · [Phase 2](phase2.md)
 
-This phase tests where a workflow-based policy can fail. All examples, identifiers and documents are fictional. No external request traces or operational instructions are included.
+This phase tests where a workflow-based policy can fail. The published run includes 314 model calls excluding warm-ups. All returned HTTP 200 with a normal stop and zero cached prompt tokens. A model call can still produce an unusable workflow label or an empty extraction.
+
+[Extraction](#results-a--medium-preserved-every-expected-event) · [Grounding](#results-b--correct-document-selection-can-coexist-with-unsupported-claims) · [Answer length](#results-c--the-effect-of-requested-detail) · [Short tasks](#results-d--simple-text-tasks-and-exact-interfaces) · [Routing](#results-e--intermediate-labels-blocked-otherwise-answerable-questions) · [Follow-ups](#follow-up-results--what-fixed-which-failure)
+
+All examples, identifiers and documents are fictional. No external request traces or operational instructions are included.
 
 | Stage | Question | Design |
 |---|---|---|
@@ -134,3 +138,29 @@ For the two search rewrites, median generation was 1,005 tokens on, 286 medium a
 Median completed-workflow times were 19.71 s for full and 14.53 s for mixed. The completed cases differ, so this comparison cannot establish a speedup. The earlier Switchyard parity check concerned forwarding. These failures occurred in model-generated workflow decisions and the application's strict handling of them.
 
 Use `python3 -m phase3.review E` for blind review of the final prose, followed by `python3 -m phase3.review E '{"count":3,"errors":{}}'` with the actual count and exception map. This automates the outcome and exact extraction checks described above. Review intermediate outputs before drawing conclusions about failures.
+
+## Follow-up results • What fixed which failure?
+
+### Structured inputs
+
+The [structured-input replay](../results/phase3/fields.jsonl) used the same six requests. We supplied trusted workflow type and equipment ID when present, skipped model-based classification, clarity and rewriting, and searched the same index by ID. The conflict flag and final model settings were unchanged. The arm was added after observing label failures. This assumes the application actually has those fields.
+
+All six reached a final reply with five calls to Bolt and one local clarification. Five passed strict grading. G1 rejected the equipment mismatch correctly but claimed each record had revision-specific scope even though no revisions were provided. All six would pass a narrower check of equipment mapping and event content. Median elapsed time including the local reply was 12.35 s. Different call counts and scheduling prevent isolating the effect of any single change.
+
+Run `python3 -m phase3.pipeline --fields` with the server and Switchyard available. Use `python3 -m phase3.review fields` to see candidate answers and supply a review dictionary as for E.
+
+### Worked example and JSON schema
+
+[21 diagnostic responses](../results/phase3/followup.jsonl). On L06a, full reasoning extracted the corrected tag on all six fresh seeds both with and without the worked example. There was no measurable improvement from the example. The original empty list is therefore not a consistent result across seeds.
+
+On the nine selected off-mode logs, constrained decoding reduced invalid JSON from two to zero. Exact logs changed from 3/9 to 2/9. The model still treated a return to service as an alarm in all three L03 variants, and an empty list on a positive note remained. A schema can enforce shape while preserving incorrect facts. Do not generalize the change in exact scores from this deliberately difficult subset.
+
+### Original-seed replay
+
+[Six repeat calls](../results/phase3/repeat.jsonl) reran the three-note correction batch twice with the original prompts, seeds and concurrency. Including the original run, L06a with seed 31015 returned an empty list twice in three attempts. The third returned E-90. Both contextual variants passed all three attempts with their own seeds. Because the variants have different seeds, this does not isolate the effect of surrounding text. Even with the original seed, concurrent generation did not always reproduce the same output.
+
+To repeat, run `python3 -m phase3.repeat` against the three-slot server. The output is `runs/p3repeat.jsonl`. Keep these diagnostic runs separate from A. To regenerate the offline analysis in a fresh results directory, copy this file as `repeat.jsonl` and the visible counts as `lengths.json`.
+
+## Scope and remaining validation
+
+All data in this lab is synthetic. The reference grades are author-defined, with assistant review of free text, and have not been independently validated. Repeated variants are correlated. Before deployment, independently label fresh examples and run them privately with the original prompt, retrieval text, sampling settings and parser. Treat previous model outputs as comparison data only. No external replay or broader production benchmark was performed.

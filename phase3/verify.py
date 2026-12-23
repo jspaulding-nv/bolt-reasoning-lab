@@ -144,3 +144,23 @@ if __name__ == "__main__":
         assert len(values) == len({(a["case"], a["mode"]) for a in values}) == 36
         assert all(counts[a["case"], a["mode"]] == a["generated"] for a in values)
         summarize(values)
+    if (out / "repeat.jsonl").exists():
+        originals = [
+            a
+            for a in read(out / "A.jsonl")
+            if a["case"].startswith("L06") and a["mode"] == "on"
+        ]
+        repeated = read(out / "repeat.jsonl")
+        assert len(repeated) == 6
+        for a, b in zip(originals * 2, repeated):
+            assert all(a[k] == b[k] for k in ("case", "seed", "mode", "input"))
+            assert all(
+                b[k] == v
+                for k, v in events(b["answer"], fixtures[b["case"]][1]).items()
+            )
+        for key in ("L06a", "L06b", "L06c"):
+            print(
+                key,
+                "same-seed empty outcomes",
+                [a["empty_positive"] for a in originals + repeated if a["case"] == key],
+            )

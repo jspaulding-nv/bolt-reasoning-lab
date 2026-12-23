@@ -75,11 +75,17 @@ Both paths scored **51/54**. All 36 paired model calls returned identical answer
 
 **The shift-log recommendation changed.** Off was fastest and matched every event in the simple pilot. When we added corrections, repeated reports and prior-shift events, medium produced the exact result for **54/54 logs**, compared with 53/54 for full reasoning and 43/54 for off. Median response times were 6.23, 11.52 and 1.97 seconds respectively. These are three variations of 18 synthetic notes. Six off responses included Markdown fences, and some also contained invented events.
 
+**An empty list can be a model error even when parsing succeeds.** On a note correcting the equipment ID, full reasoning returned `[]` twice in three attempts with the original seed and zero times in six fresh-seed trials. [The replay](docs/phase3.md#original-seed-replay) shows why a single successful retry can hide an intermittent omission.
+
+**Medium also performed well on multi-document answers.** It passed 9/9 short grounding cases. On three matched questions with about 10K input tokens, asking for at most three sentences lowered median generation from 1,006 to 479 tokens and time from 43.60 to 31.90 seconds. Both versions retained the required facts in this small test. No setting recommended the evaporator procedure for the requested reactor.
+
+**Routing can fail before the answer step.** In six multi-step requests, strict checks rejected intermediate labels in one full-reasoning workflow and two mixed workflows. A follow-up using trusted workflow and equipment fields reached all six final responses with only five model calls. Five passed strict grading. One correctly identified the equipment mismatch but added an unsupported assertion about revisions.
+
 [Phase 3 methods and findings](docs/phase3.md) · [Recorded results](results/phase3/)
 
 ## What we would try next
 
-Start with medium and the revised instruction for equipment questions, and medium for logs with corrections or mixed events. Before using the routing rules on real requests, test them with incomplete equipment metadata and concurrent long inputs. The routing experiment used hand-prepared metadata and one request at a time.
+Start with medium for equipment questions and complex logs. Test off for tightly bounded formatting and search rewrites. Prefer trusted workflow fields when available, and check both output format and factual content. The next test should use fresh, independently graded examples under realistic retrieval and load. All published tests used fictional records.
 
 ## Verify the scores without a GPU
 
