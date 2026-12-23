@@ -71,9 +71,15 @@ Both paths scored **51/54**. All 36 paired model calls returned identical answer
 
 [Read the Phase 2 report](docs/phase2.md) · [Inspect the recorded answers and grades](results/phase2/)
 
+## Phase 3 — Do the findings hold on harder inputs?
+
+**The shift-log recommendation changed.** Off was fastest and matched every event in the simple pilot. When we added corrections, repeated reports and prior-shift events, medium produced the exact result for **54/54 logs**, compared with 53/54 for full reasoning and 43/54 for off. Median response times were 6.23, 11.52 and 1.97 seconds respectively. These are three variations of 18 synthetic notes. Six off responses included Markdown fences, and some also contained invented events.
+
+[Phase 3 methods and findings](docs/phase3.md) · [Recorded results](results/phase3/)
+
 ## What we would try next
 
-Start with medium and the revised instruction for equipment questions, and off for structured shift logs. Before using the routing rules on real requests, test them with incomplete equipment metadata and concurrent long inputs. The routing experiment used hand-prepared metadata and one request at a time.
+Start with medium and the revised instruction for equipment questions, and medium for logs with corrections or mixed events. Before using the routing rules on real requests, test them with incomplete equipment metadata and concurrent long inputs. The routing experiment used hand-prepared metadata and one request at a time.
 
 ## Verify the scores without a GPU
 
@@ -85,8 +91,9 @@ cd bolt-reasoning-lab
 python3 verify.py
 python3 phase2/compare.py
 python3 phase2/replay.py
+python3 -m phase3.verify
 ```
 
-`verify.py` rebuilds the [Phase 1 scores](results/pilot/stats.json). `phase2/compare.py` checks the paired Phase 2 runs and recomputes comparisons. `phase2/replay.py` prints the revised local replies. These checks reuse the saved equipment grades. You can review the [original prompts](cases/prompts.json), [answer keys](cases/keys.json) and [pilot responses](results/pilot/scored.jsonl) yourself.
+`verify.py` rebuilds the [Phase 1 scores](results/pilot/stats.json). `phase2/compare.py` checks the paired Phase 2 runs and recomputes comparisons. `phase2/replay.py` prints the revised local replies. The Phase 3 command checks the available paired records and extraction scores. These checks reuse the saved equipment grades. You can review the [original prompts](cases/prompts.json), [answer keys](cases/keys.json) and [pilot responses](results/pilot/scored.jsonl) yourself.
 
 Use fictional examples when sharing results or opening issues. Keep private logs, names, access tokens and machine details out of public submissions.

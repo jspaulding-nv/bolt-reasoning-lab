@@ -53,3 +53,17 @@ With the same server available and `nemo-switchyard==0.5.0` installed, run `pyth
 Early results on the plain correction note L06a included a normal stop with an empty JSON list. We selected this case for a follow-up with six fresh seeds. Each seed pairs the original full-reasoning prompt with a worked example about a different tag and event. A second check applies a JSON schema to off for all variants of L01, L03 and L06 using their original seeds. These cases were selected after seeing errors. The checks are diagnostic, not held-out performance estimates.
 
 Run `python3 -m phase3.followup` and copy the resulting `runs/p3followup.jsonl` to a fresh results directory as `followup.jsonl`. Run `python3 -m phase3.verify` from the repository root for an offline summary of the available stages.
+
+## Results A • Medium preserved every expected event
+
+[162 final answers, timing records and item differences](../results/phase3/A.jsonl). Every request completed with a normal stop, no cache hits and a nonempty final answer. A literal empty JSON list counts as a final answer.
+
+| Reasoning | Exact logs | Matched events | Missed | Extra | Invalid JSON | Empty on positive | Median tokens | Median time |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| On | 53/54 | 59/60 | 1 | 0 | 0 | 1 | 486.5 | 11.52 s |
+| Medium | 54/54 | 60/60 | 0 | 0 | 0 | 0 | 240 | 6.23 s |
+| Off | 43/54 | 46/60 | 14 | 4 | 6 | 1 | 39 | 1.97 s |
+
+All modes handled the 12 negative logs correctly. The six invalid responses wrapped the list in Markdown fences. Under strict parsing no items from these responses count. Removing just the fences in a separate diagnostic would restore four exact responses (47/54). L03a and L03c still turned a return to service into an alarm. L07b merged two equipment tags into one. Syntax and event selection need separate checks.
+
+**Correction case L06a.** The note reads “12:03 alarme no E-09. Corrigindo a tag: era E-90, não E-09.” On produced `[]` after 931 generated tokens and a normal stop. Medium returned the corrected E-90 and off returned the original E-09. This is an observed omission on synthetic text. A normal stop and valid JSON rule out truncation and parser rejection for this instance. They do not establish why the model omitted it.
