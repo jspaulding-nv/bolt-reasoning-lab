@@ -39,3 +39,17 @@ The first three B cases serve as the detailed short-input control. Repeat them u
 ## Reproduce and review
 
 After A, use the same server. Run `python3 -m phase3.run B`, then substitute C and D. The prompt and key are separate values in each fixture. For A, use `python3 -m phase3.score score A` in a checkout without existing results. For B–D, use `python3 -m phase3.score blind B` to review distinct free-text answers with mode labels hidden. Grade each before revealing labels. Record every failed answer with its displayed index and a reason. For example, `python3 -m phase3.score score B '{"count":27,"errors":{"4":"omitted scope"}}'` illustrates the syntax. Supply the actual count and errors from your review. Use an empty results directory for new runs. Use `python3 -m phase3.score verify A` to recompute automatic checks and summaries from saved grades without a GPU. Change the stage letter as needed. This reuses the prose grades.
+
+## E • End-to-end routing
+
+The [pipeline](../phase3/pipeline.py) runs two matched groups of three concurrent requests. Each worker follows one request to completion. Both policies use the same [Switchyard configuration](../phase2/routes.toml), swapping order for the second batch. A full-reasoning control uses on for every model call. The workflow policy uses off for classification and search rewriting, medium for clarity checks, extraction and ordinary grounded answers, and on when the document index marks a conflict. Medium extraction is an exploratory choice after observing errors early in A. These are rules over task type and trusted metadata.
+
+A generated task label decides whether a log goes to extraction or a question goes to a clarity check. An unclear question triggers a local clarification. Otherwise the generated search query must recover an exact identifier from a small index that returns a fixed document bundle. The original question goes to the answering step. Score the final response using the corresponding A or B key, including a clarification for G5. Timing includes intermediate steps. This evaluates propagation of errors through a controlled workflow. The small index does not simulate a production retriever.
+
+With the same server available and `nemo-switchyard==0.5.0` installed, run `python3 -m phase3.pipeline`. Inspect `runs/p3E.jsonl` for the step outputs. Review final equipment answers against the B keys, check event triples with the A scorer and save each record with a grade of `pass` or a short failure reason in `results/phase3/E.jsonl`.
+
+## Targeted extraction checks
+
+Early results on the plain correction note L06a included a normal stop with an empty JSON list. We selected this case for a follow-up with six fresh seeds. Each seed pairs the original full-reasoning prompt with a worked example about a different tag and event. A second check applies a JSON schema to off for all variants of L01, L03 and L06 using their original seeds. These cases were selected after seeing errors. The checks are diagnostic, not held-out performance estimates.
+
+Run `python3 -m phase3.followup` and copy the resulting `runs/p3followup.jsonl` to a fresh results directory as `followup.jsonl`. Run `python3 -m phase3.verify` from the repository root for an offline summary of the available stages.
