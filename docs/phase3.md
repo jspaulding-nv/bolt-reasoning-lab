@@ -117,3 +117,20 @@ Use `python3 -m phase3.lengths` after B and C with the same server running. It r
 On returned the Portuguese spelling `extração` where the exact interface expected `extracao`. Medium returned both correct booleans under `valid` instead of `valida`. Off misclassified an extraction request as a lookup, requested clarification despite an explicit ID and exceeded a six-word title limit by one word.
 
 For the two search rewrites, median generation was 1,005 tokens on, 286 medium and 23.5 off. The corresponding median times were 20.68 s, 7.92 s and 1.46 s. All rewrites retained the required IDs and constraints. This makes rewriting a candidate for testing off on a wider set. Using it for every short task would also introduce the observed classification errors.
+
+## Results E • Intermediate labels blocked otherwise answerable questions
+
+[Full step records and grades](../results/phase3/E.jsonl). Each policy issued 15 model calls. Every call finished normally. The full policy returned five correct final responses in six workflows. The mixed policy returned four in six. All completed workflows passed. The other three stalled at an intermediate label.
+
+| Request | Full policy | Mixed policy |
+|---|---|---|
+| G1, mismatched equipment | Classifier appended an explanation to the required label | Clarity check returned an explanation instead of an allowed label |
+| G2, two release conditions | Pass | Pass |
+| G4, conflicting documents | Pass | Pass |
+| G5, missing reactor ID | Pass | Pass |
+| L11c, three events | Pass | Returned the accented label instead of the required literal |
+| L16a, negated event | Pass | Pass |
+
+Median completed-workflow times were 19.71 s for full and 14.53 s for mixed. The completed cases differ, so this comparison cannot establish a speedup. The earlier Switchyard parity check concerned forwarding. These failures occurred in model-generated workflow decisions and the application's strict handling of them.
+
+Use `python3 -m phase3.review E` for blind review of the final prose, followed by `python3 -m phase3.review E '{"count":3,"errors":{}}'` with the actual count and exception map. This automates the outcome and exact extraction checks described above. Review intermediate outputs before drawing conclusions about failures.

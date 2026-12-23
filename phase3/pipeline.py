@@ -1,5 +1,6 @@
 """Run two policies through the same gateway. Each worker executes a whole request."""
 
+import argparse
 import json
 import re
 import time
@@ -21,6 +22,17 @@ index = {
 }  # bundle ID, conflict flag
 
 
+# Known workflow and optional equipment ID in a hypothetical structured UI.
+metadata = {
+    "G1": ("consulta", "R-42"),
+    "G2": ("consulta", "F-12"),
+    "G4": ("consulta", "S-31"),
+    "G5": ("consulta", None),
+    "L11c": ("extracao", None),
+    "L16a": ("extracao", None),
+}
+
+
 def search(query):
     tags = re.findall(r"(?<![A-Z0-9-])[A-Z]-[0-9]+(?![A-Z0-9-])", query.upper())
     hits = {index[t] for t in tags if t in index}
@@ -33,7 +45,8 @@ def workflow(job):
     steps = []
 
     def ask(step, text, mode):
-        seed = 35000 + 100 * (batches[0] + batches[1]).index(key) + len(steps)
+        offset = {"extract": 1, "answer": 3}[step] if policy == "fields" else len(steps)
+        seed = 35000 + 100 * (batches[0] + batches[1]).index(key) + offset
         a = call(
             (step, 1, "on" if policy == "full" else mode, text, seed, "switchyard")
         )
@@ -49,17 +62,24 @@ def workflow(job):
             if log
             else records[int(key[1:]) - 1][0]
         )
-        category = ask("class", classify + question, "off")
+        if policy == "fields":
+            category, unit = metadata[key]
+        else:
+            category = ask("class", classify + question, "off")
         if category == "extracao":
             return "extract", ask("extract", instruction + "\n" + question, "medium")
         if category != "consulta":
             return "invalid class", ""
-        clear = ask("clarity", clarity + question, "medium")
+        clear = (
+            ("claro" if unit else "esclarecer")
+            if policy == "fields"
+            else ask("clarity", clarity + question, "medium")
+        )
         if clear == "esclarecer":
             return "clarify", "Qual é o identificador do equipamento?"
         if clear != "claro":
             return "invalid clarity", ""
-        query = ask("search", rewrite + question, "off")
+        query = unit if policy == "fields" else ask("search", rewrite + question, "off")
         result = search(query)
         if result is None:
             return "no match", "Nenhum conjunto de documentos localizado."
@@ -85,17 +105,21 @@ def workflow(job):
 def main():
     from switchyard_rust.server import Server
 
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--fields", action="store_true")
+    fields = parser.parse_args().fields
+
     with (
         Server("phase2/routes.toml", 18714),
         ThreadPoolExecutor(3) as pool,
-        Path("runs/p3E.jsonl").open("x") as f,
+        Path("runs/p3fields.jsonl" if fields else "runs/p3E.jsonl").open("x") as f,
     ):
         for mode in modes:
             a = call(("EW", 0, mode, P["EW"], 17000, "switchyard"))
             assert a["finish"] == "stop" and a["answer"]
         for i, batch in enumerate(batches):
             order = ["full", "rules"] if i == 0 else ["rules", "full"]
-            for policy in order:
+            for policy in ["fields"] if fields else order:
                 for row in pool.map(workflow, [(k, policy) for k in batch]):
                     print(json.dumps(row, ensure_ascii=False), file=f, flush=True)
                     print(

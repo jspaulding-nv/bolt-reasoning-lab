@@ -8,10 +8,10 @@ from .pipeline import batches
 from .score import complete, events, out, process, read
 
 
-def pipeline():
-    rows = read(out / "E.jsonl")
-    assert len(rows) == 12
-    for policy in ("full", "rules"):
+def pipeline(stage="E"):
+    rows = read(out / (stage + ".jsonl"))
+    assert len(rows) == (12 if stage == "E" else 6)
+    for policy in ("full", "rules") if stage == "E" else ("fields",):
         arm = [r for r in rows if r["policy"] == policy]
         assert sorted(r["case"] for r in arm) == sorted(sum(batches, []))
         steps = [s for r in arm for s in r["steps"]]
@@ -124,13 +124,16 @@ if __name__ == "__main__":
             process(stage, "verify")
     if (out / "C.jsonl").exists():
         lengths()
+    if (out / "fields.jsonl").exists():
+        pipeline("fields")
     if (out / "E.jsonl").exists():
         pipeline()
     if (out / "followup.jsonl").exists():
         followup()
     if (out / "lengths.json").exists():
-        from .lengths import summarize
         import json
+
+        from .lengths import summarize
 
         values = json.loads((out / "lengths.json").read_text())
         counts = {
