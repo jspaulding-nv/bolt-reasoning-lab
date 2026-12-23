@@ -1,0 +1,25 @@
+# Phase 3 • What changes when the text gets harder?
+
+[Lab overview](../README.md) · [Phase 2](phase2.md)
+
+This phase tests where a workflow-based policy can fail. All examples, identifiers and documents are fictional. No external request traces or operational instructions are included.
+
+| Stage | Question | Design |
+|---|---|---|
+| A | Does the model omit confirmed events? | 18 notes × three contexts × three settings. Count exact triples and empty lists on positive notes. |
+| B | Will it borrow a procedure from another unit? | Compare grounded answers across multiple records with similar equipment, revisions and conflicting scope. |
+| C | What drives token use? | Hold evidence and seeds fixed across short and roughly 10K inputs, varying requested detail separately. |
+| D | Which routine tasks need reasoning? | Compare classification, clarity, rewriting, formatting, evaluation and titles. |
+| E | Do the settings work together? | Run a multi-step workflow through Switchyard and compare with a full-reasoning control. |
+
+The reference run uses one RTX A6000, the pinned 24GB GGUF, llama.cpp b11713, three 32,768-token slots and the [same sampling settings](../phase2/lab.py) as Phase 2. For A–D each setting gets the same seed for a given case. Requests run in groups of three with a rotating order of modes across groups. The next group waits for the previous one. Each stage warms all modes. No prompt reuse, classifier model or retrieval service. Medians use completed requests. Generated tokens include reasoning and final text. We save final answers only.
+
+## A • Shift logs
+
+[Fixtures and keys](../phase3/logs.py) reuse the original Portuguese extraction instruction. The suffix a marks a plain note, b adds a denial and a planned test, and c adds an event from a previous shift. Each set includes four negative notes. That gives 42 positive logs, 12 empty logs and 60 expected events per mode. These are controlled variations of 18 cases, not independent field samples.
+
+Use exact time, equipment ID and event type, ignoring order. A duplicated event counts as an extra. Use the corrected time or ID after a correction. Count a repeated report of the same event once. An unresolved possible stop does not qualify. Report both the number of exact logs and the number of matched events.
+
+## Run locally
+
+Follow the [download guide](run.md) and launch `bash phase2/server.sh 3`. From another terminal at the repository root run `mkdir -p runs` and `python3 -m phase3.run A`. Keep run files in the ignored runs directory. Use an empty output location for a fresh run.

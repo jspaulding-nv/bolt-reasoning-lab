@@ -14,6 +14,7 @@ We ran one Bolt 74B-A9B model on an RTX A6000 with llama.cpp b11713. We changed 
 
 1. **Phase 1 established a baseline.** We tested six equipment questions and six shift logs. Three repetitions per setting gave us 108 scored responses. We graded equipment answers with the setting hidden and checked extracted events against exact times, equipment IDs and event types.
 2. **Phase 2 tested what could improve.** We revised the equipment instruction, added six harder questions, then tested longer inputs and concurrent requests. Finally, we compared the same routing rules with and without NVIDIA NeMo Switchyard.
+3. **[Phase 3](docs/phase3.md) tests harder inputs and multi-step workflows.** We examine missed shift events, evidence from different machines, answer length and the effect of earlier decisions on later steps.
 
 For equipment questions, our target was **at least 25% lower median response time** than full reasoning, with no loss of accuracy, no wrong-equipment recommendations and no incomplete responses.
 
